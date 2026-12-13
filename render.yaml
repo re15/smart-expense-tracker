@@ -1,0 +1,20 @@
+# Render Blueprint (free plan). Database: use a free Neon PostgreSQL and set DB_* in the dashboard.
+services:
+  - type: web
+    name: smart-expense-tracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_DATA_ENABLED
+        value: "true"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"

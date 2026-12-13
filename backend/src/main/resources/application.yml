@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: smart-expense-tracker
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/expense_tracker}
+    username: ${DB_USERNAME:travel}
+    password: ${DB_PASSWORD:travel}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.jdbc.batch_size: 100
+      hibernate.order_inserts: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  # Budget alert emails are optional: they switch on when MAIL_HOST is set (e.g. Gmail SMTP with an app password).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${PORT:8092}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-secret-change-me-please-0123456789}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:1440}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5175}
+  demo:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  fx:
+    # Frankfurter: free, no API key, European Central Bank reference rates.
+    base-url: ${FX_API_URL:https://api.frankfurter.dev}
+    timeout-seconds: 8
+  imports:
+    max-rows: 5000
+  alerts:
+    from-address: ${ALERT_FROM_ADDRESS:budgets@expensetracker.local}
+    # Safety net: re-evaluates every budget hourly (alerts are also checked right after each change).
+    cron: ${BUDGET_ALERT_CRON:0 7 * * * *}
+    thresholds: 80,100
+
+logging:
+  level:
+    com.expensetracker: INFO

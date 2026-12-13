@@ -1,0 +1,36 @@
+# Runs PostgreSQL + the app (API and bundled frontend): docker compose up --build
+# then open http://localhost:8092
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: expense_tracker
+      POSTGRES_USER: expenses
+      POSTGRES_PASSWORD: expenses
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U expenses -d expense_tracker"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/expense_tracker
+      DB_USERNAME: expenses
+      DB_PASSWORD: expenses
+      JWT_SECRET: ${JWT_SECRET:-docker-compose-local-secret-change-me-0123456789}
+      DEMO_DATA_ENABLED: "true"
+      # Optional budget-alert emails, e.g. Gmail SMTP with an app password:
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    ports:
+      - "8092:8092"
+
+volumes:
+  pgdata:
