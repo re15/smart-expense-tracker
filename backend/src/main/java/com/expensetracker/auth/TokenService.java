@@ -25,7 +25,7 @@ public class TokenService {
         Instant now = Instant.now();
         Instant expiresAt = now.plus(properties.jwt().expiryMinutes(), ChronoUnit.MINUTES);
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("api-health-monitor")
+                .issuer("smart-expense-tracker")
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .subject(String.valueOf(user.getId()))
